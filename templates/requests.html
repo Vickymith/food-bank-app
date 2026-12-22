@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Food Requests - Food Bank{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Submit Request Form -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Submit Food Request</div>
+      <div class="card-body">
+        {% if items %}
+        <form action="{{ url_for('requests_page') }}" method="POST">
+          <div class="mb-3">
+            <label for="recipient_name" class="form-label">Recipient / Shelter Name</label>
+            <input type="text" class="form-control" id="recipient_name" name="recipient_name" required>
+          </div>
+          <div class="mb-3">
+            <label for="item_id" class="form-label">Food Item</label>
+            <select class="form-select" id="item_id" name="item_id" required>
+              {% for item in items %}
+                <option value="{{ item.id }}">{{ item.name }} (Available: {{ item.quantity }} {{ item.unit }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity Requested</label>
+            <input type="number" step="0.1" min="0.1" class="form-control" id="quantity" name="quantity" required>
+          </div>
+          <button type="submit" class="btn btn-warning w-100">Submit Request</button>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">
+          Add at least one item on the <a href="{{ url_for('index') }}">Dashboard</a> before submitting requests.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Requests Table -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Distribution Requests</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Recipient</th>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in requests %}
+            <tr>
+              <td>{{ r.id }}</td>
+              <td class="fw-medium">{{ r.recipient_name }}</td>
+              <td>{{ r.item.name }}</td>
+              <td>{{ r.quantity }} {{ r.item.unit }}</td>
+              <td>
+                {% if r.status == 'Fulfilled' %}
+                  <span class="badge bg-success">Fulfilled</span>
+                {% elif r.status == 'Pending' %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ r.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if r.status == 'Pending' %}
+                  <form action="{{ url_for('fulfill_request', req_id=r.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-success">Fulfill</button>
+                  </form>
+                {% else %}
+                  <span class="text-muted small">Done</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No requests submitted yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Donors & Donations - Food Bank{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Record Donation Form -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Record a Donation</div>
+      <div class="card-body">
+        {% if items %}
+        <form action="{{ url_for('donors') }}" method="POST">
+          <div class="mb-3">
+            <label for="donor_name" class="form-label">Donor Name</label>
+            <input type="text" class="form-control" id="donor_name" name="donor_name" required>
+          </div>
+          <div class="mb-3">
+            <label for="contact" class="form-label">Contact (Phone / Email)</label>
+            <input type="text" class="form-control" id="contact" name="contact" placeholder="Optional">
+          </div>
+          <div class="mb-3">
+            <label for="item_id" class="form-label">Food Item</label>
+            <select class="form-select" id="item_id" name="item_id" required>
+              {% for item in items %}
+                <option value="{{ item.id }}">{{ item.name }} (Current: {{ item.quantity }} {{ item.unit }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity Donated</label>
+            <input type="number" step="0.1" min="0.1" class="form-control" id="quantity" name="quantity" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Log Donation</button>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">
+          Add at least one item on the <a href="{{ url_for('index') }}">Dashboard</a> before logging donations.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Donations History Table -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Donation History</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Donor</th>
+              <th>Contact</th>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in donations %}
+            <tr>
+              <td class="fw-medium">{{ d.donor_name }}</td>
+              <td>{{ d.contact or '—' }}</td>
+              <td>{{ d.item.name }}</td>
+              <td>{{ d.quantity }} {{ d.item.unit }}</td>
+              <td>{{ d.donated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">No donations recorded yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
